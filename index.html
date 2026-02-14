@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
+        
+        h1, h2, .script-font {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: #ffb7b2;
+            opacity: 0.5;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        .btn-transition {
+            transition: all 0.3s ease;
+        }
+
+        /* Specific style for the No button to make it move absolutely */
+        #noBtn {
+            /* Removed position: absolute so it sits correctly in the layout initially */
+            transition: top 0.2s ease, left 0.2s ease; 
+        }
+
+        /* Wrapper to keep No button relative initially, then we pop it out */
+        .btn-container {
+            position: relative;
+            min-height: 80px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .hidden-page {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        
+        .fade-in {
+            opacity: 1;
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-pink-50 min-h-screen text-gray-800 relative">
+
+    <!-- Floating Background Hearts -->
+    <div class="heart-bg" id="bgHearts"></div>
+
+    <!-- Audio Element (Optional music can be added here) -->
+
+    <!-- PAGE 1: INTRO -->
+    <div id="introPage" class="min-h-screen flex flex-col justify-center items-center text-center p-6 relative z-10">
+        <div class="animate-bounce mb-4 text-pink-500 text-6xl">💌</div>
+        
+        <!-- EDIT THE NAME HERE -->
+        <h1 class="text-5xl md:text-7xl font-bold text-pink-600 mb-6 drop-shadow-sm">Hey, Anush!</h1> 
+        
+        <p class="text-lg md:text-xl text-gray-600 max-w-lg leading-relaxed mb-8">
+            I've been wanting to ask you something important...<br>
+            Scroll down to see what it is.
+        </p>
+
+        <button onclick="scrollToQuestion()" class="mt-8 bg-white text-pink-500 hover:bg-pink-100 font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 border-2 border-pink-200">
+            Okay, show me ↓
+        </button>
+    </div>
+
+    <!-- PAGE 2: THE QUESTION -->
+    <div id="questionPage" class="min-h-screen flex flex-col justify-center items-center text-center p-6 hidden-page relative z-10 bg-white/30 backdrop-blur-sm">
+        <div class="bg-white p-8 md:p-12 rounded-3xl shadow-2xl max-w-2xl w-full border border-pink-100 relative overflow-hidden">
+            
+            <img src="https://media1.tenor.com/m/Jca8a05cOq4AAAAC/mochi-cat.gif" alt="Cute Cat" class="w-32 h-32 mx-auto mb-6 object-cover rounded-full">
+
+            <!-- CUSTOM MESSAGE INSERTED HERE -->
+            <p class="text-lg md:text-xl text-gray-700 mb-8 font-medium italic leading-relaxed">
+                "To my little maushu... Every day with you feels like a dream come true. You've filled my life with so much love, laughter, and MAUNESS. I wanted to create this special little corner of the internet just to tell you how much you mean to me. Will you make me the happiest person and be my Maulentine for rest of the life?"
+            </p>
+
+            <h2 class="text-4xl md:text-6xl text-pink-600 mb-8 font-bold">Will you be my Valentine?</h2>
+            
+            <div class="btn-container h-32 w-full relative" id="buttonContainer">
+                <!-- YES BUTTON -->
+                <button id="yesBtn" onclick="acceptLove()" class="btn-transition bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg transform hover:scale-110 z-20">
+                    YES
+                </button>
+
+                <!-- NO BUTTON -->
+                <!-- We use onmouseover for desktop and ontouchstart for mobile to trigger movement -->
+                <button id="noBtn" 
+                    onmouseover="moveButton()" 
+                    ontouchstart="moveButton()" 
+                    class="btn-transition bg-red-400 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg z-10">
+                    No
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: SUCCESS -->
+    <div id="successPage" class="min-h-screen flex flex-col justify-center items-center text-center p-6 hidden-page relative z-20 bg-pink-100">
+        <h1 class="text-5xl md:text-7xl text-pink-600 font-bold mb-6">YAY! ❤️</h1>
+        <img src="https://media1.tenor.com/m/gUiu1zyxfzYAAAAC/bear-kiss-bear-kisses.gif" alt="Kisses" class="w-64 h-auto rounded-lg shadow-xl mb-6">
+        <p class="text-2xl text-gray-700 font-semibold mb-2">I knew you'd say yes!</p>
+        <p class="text-xl text-gray-500">I love you! Thank you for being mine.</p>
+        
+        <div id="confetti" class="absolute top-0 left-0 w-full h-full pointer-events-none"></div>
+    </div>
+
+    <script>
+        // --- 1. Background Animation Logic ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's'; // 2-5s
+            
+            document.getElementById('bgHearts').appendChild(heart);
+
+            // Remove heart after animation
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        setInterval(createHeart, 300);
+
+        // --- 2. Navigation Logic ---
+        function scrollToQuestion() {
+            document.getElementById('introPage').style.display = 'none';
+            const qPage = document.getElementById('questionPage');
+            qPage.classList.remove('hidden-page');
+            qPage.classList.add('fade-in');
+            
+            // Setup the No button initial position to be relative to the container
+            // We wait slightly for layout to settle
+            setTimeout(() => {
+                 // Nothing specific needed here, CSS handles the initial layout
+            }, 100);
+        }
+
+        // --- 3. The "Runaway" Button Logic ---
+        const noBtn = document.getElementById('noBtn');
+        const phrases = [
+            "Are you sure?",
+            "Think again!",
+            "Please?",
+            "Look at my sad face 😢",
+            "Don't do this!",
+            "Try the other button!",
+            "I'll give you chocolate!",
+            "Last chance!",
+            "💔💔💔"
+        ];
+
+        let hoverCount = 0;
+
+        function moveButton() {
+            // Change text
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            noBtn.innerText = randomPhrase;
+
+            // FIX: Ensure the button is always on top when moving so it doesn't hide behind Yes
+            noBtn.style.zIndex = "100";
+
+            // Calculate new position
+            // We want it to stay within the viewport but move away from mouse
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 20); // 20px padding
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 20);
+
+            // Apply fixed position to break it out of the flex container
+            noBtn.style.position = 'fixed'; 
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            
+            // Add a little rotation for chaos
+            const rotation = (Math.random() * 30) - 15;
+            noBtn.style.transform = `rotate(${rotation}deg)`;
+
+            hoverCount++;
+            
+            // Make the Yes button grow slightly every time No is hovered
+            const yesBtn = document.getElementById('yesBtn');
+            const currentScale = 1 + (hoverCount * 0.05);
+            if (currentScale < 2.5) { // Cap the growth
+                yesBtn.style.transform = `scale(${currentScale})`;
+            }
+        }
+
+        // --- 4. Success Logic ---
+        function acceptLove() {
+            const qPage = document.getElementById('questionPage');
+            const sPage = document.getElementById('successPage');
+            
+            qPage.style.display = 'none';
+            sPage.classList.remove('hidden-page');
+            sPage.classList.add('fade-in');
+
+            // Trigger confetti blast
+            blastConfetti();
+        }
+
+        function blastConfetti() {
+            const colors = ['#ff0000', '#ff69b4', '#ffffff', '#ff1493'];
+            const container = document.getElementById('confetti');
+            
+            for (let i = 0; i < 100; i++) {
+                const conf = document.createElement('div');
+                conf.style.position = 'absolute';
+                conf.style.width = '10px';
+                conf.style.height = '10px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = -10 + 'px';
+                conf.style.borderRadius = '50%';
+                conf.style.transition = 'top 3s ease-in, transform 3s linear';
+                conf.style.zIndex = 100;
+                
+                container.appendChild(conf);
+
+                setTimeout(() => {
+                    conf.style.top = '100vh';
+                    conf.style.transform = `rotate(${Math.random() * 360}deg)`;
+                }, 10);
+            }
+        }
+    </script>
+</body>
+</html>
